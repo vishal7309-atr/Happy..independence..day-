@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>स्वतंत्रता दिवस की शुभकामनाएं</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        color: #fff;
+        text-align: center;
+        overflow: hidden;
+        background: radial-gradient(circle at center, #ff9933, #ffffff, #138808);
+        animation: bgGlow 6s infinite alternate;
+    }
+    @keyframes bgGlow {
+        0% { background: radial-gradient(circle at center, #ff9933, #ffffff, #138808); }
+        50% { background: radial-gradient(circle at center, #ffa64d, #ffffff, #1aa34a); }
+        100% { background: radial-gradient(circle at center, #ff9933, #ffffff, #138808); }
+    }
+    .content {
+        position: relative;
+        z-index: 2;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+    .flag {
+        max-width: 260px;
+        margin-top: 20px;
+        animation: pulse 3s infinite;
+        border: 4px solid gold;
+        border-radius: 15px;
+        box-shadow: 0 0 20px gold;
+    }
+    @keyframes pulse {
+        0%,100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    h1 {
+        font-size: 2em;
+        color: #fff;
+        margin-top: 15px;
+    }
+    h2 {
+        font-size: 1em;
+        color: #fff;
+        margin-bottom: 20px;
+    }
+    input {
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        width: 80%;
+        max-width: 300px;
+        font-size: 1em;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+    button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 50px;
+        background: #25D366;
+        color: white;
+        font-size: 1em;
+        cursor: pointer;
+        animation: pulse 2s infinite;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 0 15px #25D366;
+        margin-top: 15px;
+    }
+    button img {
+        width: 20px;
+        height: 20px;
+    }
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        pointer-events: none;
+    }
+    /* Bottom Ad styling */
+    #bottomAd {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        z-index: 9999;
+        background: #000;
+        padding: 5px 0;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<canvas id="fireworks"></canvas>
+
+<div class="content">
+    <img src="flag.gif" alt="भारतीय ध्वज" class="flag">
+    <h1>स्वतंत्रता दिवस की शुभकामनाएं</h1>
+    <h2 id="wishText"></h2>
+
+    <div id="nameInputArea">
+        <input type="text" id="nameInput" placeholder="अपना नाम लिखें">
+        <br>
+        <button onclick="generateLink()">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp Icon">
+            WhatsApp पर शेयर करें
+        </button>
+    </div>
+
+    <audio id="anthem" src="indiaflag.mp3" loop></audio>
+</div>
+
+<!-- Bottom Fixed Ad -->
+<div id="bottomAd">
+    <script type="text/javascript">
+        atOptions = {
+            'key' : 'bdf3fa51705f3f9ad1ff9993e0004aff',
+            'format' : 'iframe',
+            'height' : 60,
+            'width' : 468,
+            'params' : {}
+        };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/bdf3fa51705f3f9ad1ff9993e0004aff/invoke.js"></script>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let senderName = params.get('name') || 'भारतवासी';
+document.getElementById('wishText').innerText = `${senderName} की तरफ से आपको स्वतंत्रता दिवस की शुभकामनाएं`;
+
+function generateLink() {
+    let name = document.getElementById('nameInput').value.trim();
+    if(!name) { 
+        alert('कृपया अपना नाम लिखें'); 
+        return; 
+    }
+    let shareUrl = `${window.location.origin}${window.location.pathname}?name=${encodeURIComponent(name)}`;
+    if (navigator.share) {
+        navigator.share({
+            title: 'स्वतंत्रता दिवस की शुभकामनाएं',
+            text: `${name} की तरफ से आपको स्वतंत्रता दिवस की शुभकामनाएं!`,
+            url: shareUrl
+        });
+    } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(`स्वतंत्रता दिवस की शुभकामनाएं!\n${name} की तरफ से भेजा गया\n${shareUrl}`)}`);
+    }
+}
+
+const anthem = document.getElementById("anthem");
+document.body.addEventListener('click', function() {
+    if (anthem.paused) {
+        anthem.play();
+    }
+}, { once: true });
+
+const fireworksCanvas = document.getElementById('fireworks');
+const fctx = fireworksCanvas.getContext('2d');
+fireworksCanvas.width = window.innerWidth;
+fireworksCanvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+    fireworksCanvas.width = window.innerWidth;
+    fireworksCanvas.height = window.innerHeight;
+});
+function random(min, max) { return Math.random() * (max - min) + min; }
+let particlesFW = [];
+function createFirework() {
+    let x = random(0, fireworksCanvas.width);
+    let y = random(0, fireworksCanvas.height / 2);
+    let count = random(80, 150);
+    const colors = ['#FF9933', '#FFFFFF', '#138808', 'gold'];
+    for (let i = 0; i < count; i++) {
+        particlesFW.push({
+            x: x, y: y,
+            angle: random(0, Math.PI * 2),
+            speed: random(2, 5),
+            radius: random(2, 4),
+            life: 0,
+            maxLife: random(40, 100),
+            color: colors[Math.floor(random(0, colors.length))]
+        });
+    }
+}
+function drawFireworks() {
+    fctx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+    particlesFW.forEach((p, i) => {
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed;
+        p.speed *= 0.98;
+        p.life++;
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        fctx.fillStyle = p.color;
+        fctx.globalAlpha = 1 - p.life / p.maxLife;
+        fctx.fill();
+        fctx.globalAlpha = 1;
+        if (p.life >= p.maxLife) particlesFW.splice(i, 1);
+    });
+}
+setInterval(createFirework, 600);
+function animateFW() { 
+    drawFireworks(); 
+    requestAnimationFrame(animateFW); 
+}
+animateFW();
+
+const partCanvas = document.getElementById('particles');
+const pctx = partCanvas.getContext('2d');
+partCanvas.width = window.innerWidth;
+partCanvas.height = window.innerHeight;
+let bgParticles = [];
+for (let i = 0; i < 80; i++) {
+    bgParticles.push({
+        x: Math.random() * partCanvas.width,
+        y: Math.random() * partCanvas.height,
+        radius: Math.random() * 3 + 1,
+        speedX: (Math.random() - 0.5) * 0.5,
+        speedY: (Math.random() - 0.5) * 0.5,
+        color: 'rgba(255, 255, 255, 0.7)'
+    });
+}
+function animateParticles() {
+    pctx.clearRect(0, 0, partCanvas.width, partCanvas.height);
+    bgParticles.forEach(p => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if (p.x < 0 || p.x > partCanvas.width) p.speedX *= -1;
+        if (p.y < 0 || p.y > partCanvas.height) p.speedY *= -1;
+        pctx.beginPath();
+        pctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        pctx.fillStyle = p.color;
+        pctx.fill();
+    });
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+</script>
+</body>
+</html>
